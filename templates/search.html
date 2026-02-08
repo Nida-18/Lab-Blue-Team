@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><title>Employee Search</title></head>
+<body>
+    <h2>Employee Directory</h2>
+    <form action="/search" method="GET">
+        <input type="text" name="q" placeholder="Search by name...">
+        <button type="submit">Search</button>
+    </form>
+    <hr>
+    {% if results %}
+        <h3>Results:</h3>
+        <ul>
+        {% for row in results %}
+            <li><strong>{{ row[0] }}</strong> - Role: {{ row[1] }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+    <a href="javascript:history.back()">Back</a>
+</body>
+</html>

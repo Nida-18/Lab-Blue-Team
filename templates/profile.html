@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head><title>User Profile</title></head>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>Employee Profile: {{ user['username'] }}</h2>
+    <div style="border: 1px solid #000; padding: 20px; background-color: #f9f9f9;">
+        <p><strong>Employee ID:</strong> {{ user['id'] }}</p>
+        <p><strong>Department:</strong> {{ user['role'] }}</p>
+        <p><strong>Contact:</strong> {{ user['email'] }}</p>
+        
+        <hr>
+        <div style="color: darkred; font-weight: bold;">
+            <p>🔒 Restricted Internal Memo:</p>
+            <p style="font-style: italic;">{{ user['secret_note'] }}</p>
+        </div>
+    </div>
+    <br>
+    <a href="/search">Back to Directory</a> | <a href="/login">Logout</a>
+</body>
+</html>

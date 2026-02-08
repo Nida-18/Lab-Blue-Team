@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: blue_admin
+      POSTGRES_PASSWORD: LabPassword2026
+      POSTGRES_DB: cyber_lab
+    volumes:
+      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    networks:
+      - lab_net
+
+  web:
+    build: .
+    ports:
+      - "5001:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: cyber_lab
+      DB_USER: blue_admin
+      DB_PASS: LabPassword2026
+    depends_on:
+      - db
+    networks:
+      - lab_net
+
+networks:
+  lab_net:
+    driver: bridge
