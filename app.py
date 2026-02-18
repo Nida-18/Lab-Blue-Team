@@ -16,11 +16,7 @@ def get_db_connection():
         password=os.environ.get('DB_PASS')
     )
 
-@app.route('/')
-def index():
-    return redirect('/login')
-
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/control-node', methods=['GET','POST'])
 def login():
     if request.method == 'POST':
         username = request.form['username']
@@ -35,11 +31,11 @@ def login():
         if user and ph.verify(user['password'], password):
             session['user_id'] = user['id']
             session['username'] = user['username']
-            return redirect(f'/profile/{user["id"]}')
+            return redirect('/runtime/session/' + str(session['user_id']))
         return "Invalid credentials", 401
     return render_template('login.html')
 
-@app.route('/search')
+@app.route('/vector/lookup')
 def search():
     query = request.args.get('q', '')
     conn = get_db_connection()
@@ -56,20 +52,29 @@ def search():
         conn.close()
     return render_template('search.html', results=results)
 
-# IDOR in profile.
-@app.route('/profile/<int:user_id>')
+
+@app.route('/runtime/session/<int:user_id>')
 def profile(user_id):
     if 'user_id' not in session:
-        return redirect('/login')
+        return redirect('/control-node')
+
+    # 🔒 Authorization check
+    if session['user_id'] != user_id:
+        return redirect('/runtime/session/' + str(session['user_id']))
     
     conn = get_db_connection()
     cur = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
-    # No check if session['user_id'] == user_id.
+
     cur.execute("SELECT id, username, role, email FROM users WHERE id = %s", (user_id,))
     user = cur.fetchone()
     cur.close()
     conn.close()
     return render_template('profile.html', user=user)
+
+@app.route('/disconnect')
+def logout():
+    session.clear()
+    return redirect('/control-node')
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
